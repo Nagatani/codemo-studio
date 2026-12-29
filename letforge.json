@@ -1,0 +1,144 @@
+{
+  "dir": "src/letforge",
+  "format": "react-modules",
+  "preset": "minimal",
+  "components": {
+    "button": {
+      "wired": true
+    },
+    "icon-button": {
+      "wired": true
+    },
+    "badge": {
+      "wired": false
+    },
+    "tabs": {
+      "wired": true
+    },
+    "select": {
+      "wired": true
+    },
+    "slider": {
+      "wired": true
+    },
+    "toast": {
+      "wired": true
+    },
+    "card": {
+      "wired": false
+    },
+    "divider": {
+      "wired": false
+    },
+    "progress-bar": {
+      "wired": false
+    }
+  },
+  "sound": true,
+  "icons": [
+    "alert-triangle",
+    "arrow-right",
+    "check-circle",
+    "info",
+    "pencil",
+    "plus",
+    "trash",
+    "x",
+    "x-circle"
+  ],
+  "animations": [],
+  "motion": false,
+  "iconSets": true,
+  "singlePreset": false,
+  "files": {
+    "components/Badge.module.css": "5e901f56b7c222de",
+    "components/Badge.tsx": "fdeeca8b7f2d9766",
+    "components/Button.module.css": "1b858a9ebfc70d05",
+    "components/Button.tsx": "0493171569445eed",
+    "components/Card.module.css": "e521f507b85e2c45",
+    "components/Card.tsx": "fd6a3626bd4fc172",
+    "components/Divider.module.css": "08a4910aa371bdf7",
+    "components/Divider.tsx": "16a98e73bb6eb6dc",
+    "components/Field.module.css": "68c9b3467095d793",
+    "components/Field.tsx": "b2f4a0c0c153382a",
+    "components/IconButton.tsx": "fdb801a5f4f641ce",
+    "components/IconSetProvider.tsx": "786a9abd1b116ec1",
+    "components/ProgressBar.module.css": "de249bd989fc1448",
+    "components/ProgressBar.tsx": "609b0c178707481d",
+    "components/Select.module.css": "add742900ce19c40",
+    "components/Select.tsx": "17f6abbefc524024",
+    "components/Skeleton.module.css": "1fdd5649d07af8cc",
+    "components/Skeleton.tsx": "c7fe2b68103dfd5b",
+    "components/Slider.module.css": "9d869154d83169c4",
+    "components/Slider.tsx": "60a27326b3462561",
+    "components/Tabs.module.css": "b0f8566009cb74d4",
+    "components/Tabs.tsx": "fb973a0979fdda76",
+    "components/Toast.module.css": "9818c2063007c376",
+    "components/Toast.tsx": "c0cae95e5ede4304",
+    "components/icon-sets/cyberpunk.tsx": "e46dadcfd11a094a",
+    "components/icon-sets/modern.tsx": "fd89e117ac794d1a",
+    "components/icon-sets/organic.tsx": "60d69edc7e57126d",
+    "components/icon-sets/retro.tsx": "a1b1de5c145fb160",
+    "components/icon-sets/showa.tsx": "12122e623a650c71",
+    "components/icon-sets/wa.tsx": "be0f2fc61b9245de",
+    "components/lib/cx.ts": "cc6809fbe1a5aa4c",
+    "components/lib/icons.tsx": "4f1b1439490e75c0",
+    "components/lib/motion.ts": "a8a42c5f2e3019b5",
+    "components/lib/position.ts": "b1ab729eb1f9a119",
+    "components/lib/useControllable.ts": "9e9e07d5685e4a75",
+    "components/lib/useFloating.ts": "be6ebc363abc7e08",
+    "icons/create.tsx": "ae234460b062e6ae",
+    "icons/icons.tsx": "f2adfdfd0bfb638c",
+    "icons/sets/create.tsx": "3f65bd514adf6b2b",
+    "icons/sets/cyberpunk.tsx": "450dfb388124746f",
+    "icons/sets/modern.tsx": "65a7edadb4039f21",
+    "icons/sets/organic.tsx": "759dd10ba6d39492",
+    "icons/sets/retro.tsx": "a43a4b237ad15b2e",
+    "icons/sets/showa.tsx": "08857524de6c9bd6",
+    "icons/sets/wa.tsx": "a5bc9e42f07ddce3",
+    "icons/switchable.tsx": "d49a08aa5cc14fa3",
+    "index.ts": "e0698623f83a20fc",
+    "kit/core/controller.ts": "d5b626d0083ad97e",
+    "kit/core/dispatcher.ts": "ca089376180b5665",
+    "kit/core/engine.ts": "0212573661bbadad",
+    "kit/core/events.ts": "6c87f9b1e01b916e",
+    "kit/core/icons.ts": "7c6b4221a18dc372",
+    "kit/core/presets.ts": "cf3921abb5084c14",
+    "kit/react/Button.tsx": "2eeeed000f529783",
+    "kit/react/Icon.tsx": "dd497d7d4dea9713",
+    "kit/react/IconButton.tsx": "8908bc2ea0e181ed",
+    "kit/react/LetforgeProvider.tsx": "3d107ff3afe5562f",
+    "kit/react/Select.tsx": "a8608c034d053336",
+    "kit/react/Slider.tsx": "246fb04a6c5c4cd6",
+    "kit/react/Tabs.tsx": "8c4d2b1fad3ae023",
+    "kit/react/Toast.tsx": "41c032d92d5f04d7",
+    "kit/react/context.ts": "8c5183f7225deb77",
+    "kit/react/icon-set.ts": "658f123d799a4cb4",
+    "kit/react/role-icon.tsx": "d38595a8e5f0728e",
+    "kit/react/ui-icons.ts": "cce15febcb7f50e2",
+    "sound-engine/catalog.ts": "829c1ab0c8970bde",
+    "sound-engine/engine.ts": "8c68473f4b7c5717",
+    "sound-engine/index.ts": "52caf21450f4da16",
+    "sound-engine/levels.ts": "cfa814e2fdf83a49",
+    "sound-engine/params.ts": "9e0066b6597a435a",
+    "sound-engine/preset.ts": "b0b84e1f351566d5",
+    "sound-engine/render.ts": "1ab46eae0e28a865",
+    "sound-engine/resolve.ts": "23c38d5c6b745c28",
+    "sound-engine/synth.ts": "a375d7c3e3043ca0",
+    "sound-engine/themes/crystal.ts": "d3755d77af7b258a",
+    "sound-engine/themes/cyberpunk.ts": "ce101d3059eef809",
+    "sound-engine/themes/dream.ts": "f8c0c9262bcdaeca",
+    "sound-engine/themes/felt.ts": "4f1eae7cb4b06adf",
+    "sound-engine/themes/index.ts": "e9c4e858332731ae",
+    "sound-engine/themes/mechanical.ts": "fa58bbf46dea11e0",
+    "sound-engine/themes/modern.ts": "1c5c30c86fd944cc",
+    "sound-engine/themes/organic.ts": "67ae37465a299ab4",
+    "sound-engine/themes/retro.ts": "da9b0cf621d81e1b",
+    "sound-engine/themes/vintage.ts": "214f6642f6b883ff",
+    "sound-engine/themes/wa.ts": "b014304b32ed03ee",
+    "sound-engine/types.ts": "1e200e2358bf2872",
+    "sound-engine/wav.ts": "8561001532fc5a65",
+    "theme/base.css": "23180edad489e630",
+    "theme/tokens.css": "e27c2a0a11a432cb"
+  }
+}

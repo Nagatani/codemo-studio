@@ -1,0 +1,99 @@
+.root {
+  --_track: 0.375rem;
+  --_thumb: calc(1.125rem * var(--tl-text-scale));
+  --_fill: var(--tl-accent);
+  --_rest: color-mix(in srgb, var(--tl-border-strong) 35%, transparent);
+
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  box-sizing: border-box;
+  width: 100%;
+  color: var(--tl-text);
+  font-family: var(--tl-font);
+  font-size: var(--tl-text-sm);
+  line-height: var(--tl-leading-normal);
+}
+
+.root[data-size='sm'] {
+  --_track: 0.25rem;
+  --_thumb: calc(0.875rem * var(--tl-text-scale));
+}
+
+.root[data-size='lg'] {
+  --_track: 0.625rem;
+  --_thumb: calc(1.5rem * var(--tl-text-scale));
+
+  font-size: var(--tl-text-md);
+}
+
+.root[data-variant='neutral'] {
+  --_fill: var(--tl-border-strong);
+}
+
+.root:has(.input:disabled) {
+  opacity: var(--tl-disabled-opacity);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--tl-space-3);
+}
+
+.label {
+  font-weight: var(--tl-weight-medium);
+}
+
+.value {
+  margin-inline-start: auto;
+  color: var(--tl-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.input {
+  /* つまみの中心に合わせて塗りの終端を補正する */
+  --_stop: calc(var(--_thumb) / 2 + (100% - var(--_thumb)) * var(--_ratio));
+  /* つまみが小さくても、24px の高さで操作できるようにする */
+  --_hit: max(var(--_thumb), 1.5rem);
+
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--_hit);
+  margin: calc((var(--_thumb) - var(--_hit)) / 2) 0;
+  background:
+    linear-gradient(to right, var(--_fill) var(--_stop), var(--_rest) var(--_stop))
+    center / 100% var(--_track) no-repeat;
+  border-radius: var(--tl-radius-full);
+  appearance: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.input:focus-visible {
+  outline: var(--tl-focus-width) solid var(--tl-focus);
+  outline-offset: 2px;
+}
+
+.input:disabled {
+  cursor: not-allowed;
+}
+
+.input::-webkit-slider-thumb {
+  box-sizing: border-box;
+  width: var(--_thumb);
+  height: var(--_thumb);
+  border: 2px solid var(--_fill);
+  border-radius: var(--tl-radius-full);
+  background: var(--tl-surface);
+  appearance: none;
+}
+
+.input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--_thumb);
+  height: var(--_thumb);
+  border: 2px solid var(--_fill);
+  border-radius: var(--tl-radius-full);
+  background: var(--tl-surface);
+}
