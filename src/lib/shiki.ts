@@ -1,5 +1,5 @@
 import { codeToTokens, type BundledLanguage } from 'shiki';
-import type { HighlightedCodeMap, HighlightedLine, ParsedScene } from './types';
+import type { HighlightedCodeMap, HighlightedLine, ParsedScene } from './types.ts';
 
 const SUPPORTED_LANGS = new Set<string>([
   'python',

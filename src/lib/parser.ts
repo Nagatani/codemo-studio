@@ -10,7 +10,7 @@ import {
   type SubtitleSegment,
   type SyncedAudioEntry,
   type TimelineItem,
-} from './types';
+} from './types.ts';
 
 const DEFAULT_CONFIG: ProjectConfig = {
   title: '無題の動画',
