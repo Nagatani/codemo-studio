@@ -1,0 +1,13 @@
+services:
+  voicevox-nemo:
+    image: voicevox/voicevox_nemo_engine:cpu-latest
+    container_name: codemo-voicevox-nemo
+    ports:
+      - "127.0.0.1:50121:50121"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:50121/version || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
