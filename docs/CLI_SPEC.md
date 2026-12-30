@@ -56,6 +56,15 @@ node src/cli/generate.ts [options]
 | — | `--dry-run` | `false` | MP4 レンダリングを実行せず、Markdown パース・チャプター/クレジット集計・（`--skip-voice` なしなら）VOICEVOX 合成＆キャッシュ確認のみを行う |
 | `-h` | `--help` | `false` | ヘルプを表示して終了コード `0` で終了 |
 
+### 読み方の辞書（環境変数 `CODEMO_READINGS`）
+
+`{ "表記": "読み" }` 形式の JSON ファイルのパスを指定すると、読み上げる文だけを置き換えます。字幕は元の表記のままです。長い表記が優先され、英数字の表記は単語の一部には適用されません。サーバー（`npm start`）でも有効です。
+
+```bash
+echo '{ "println": "プリントライン", "javac": "ジャバシー" }' > readings.json
+CODEMO_READINGS=./readings.json npm run generate -- --input script.md
+```
+
 ---
 
 ## 4. 終了コード仕様

@@ -56,6 +56,8 @@ export interface CodeBlockData {
   code: string;
   /** 1-indexed の強調表示対象行番号。空配列なら全行を通常表示 */
   highlightLines: number[];
+  /** ウィンドウの見出し（例: HelloWorld.java）。省略時は main.<拡張子> */
+  title?: string;
 }
 
 export interface ParsedScene {
@@ -68,6 +70,8 @@ export interface ParsedScene {
   activeChapter: string;
   codeBlock?: CodeBlockData;
   consoleOutput?: string;
+  /** 実行結果の上に出すコマンド（例: $ java HelloWorld） */
+  consoleTitle?: string;
   point?: string;
   items: TimelineItem[];
   /** シーン末尾の追加余白秒数（UI微調整用） */

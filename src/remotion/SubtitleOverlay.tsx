@@ -9,59 +9,62 @@ interface SubtitleOverlayProps {
   defaultSpeaker: string;
 }
 
-const MAX_CHARS_PER_LINE = 24;
+/** 1行の最大幅（全角の文字数） */
+const MAX_LINE_WIDTH = 31;
+
+function charWidth(ch: string): number {
+  return /[\x20-\x7e]/.test(ch) ? 0.6 : 1;
+}
+
+/** 折り返しの単位。コードは途中で切らず、文は単語ごとに分ける */
+function toTokens(segments: SubtitleSegment[]): Array<SubtitleSegment & { width: number }> {
+  const words = new Intl.Segmenter('ja', { granularity: 'word' });
+  return segments.flatMap((seg) => {
+    const parts = seg.kind === 'code' ? [seg.text] : Array.from(words.segment(seg.text), (w) => w.segment);
+    return parts.map((text) => {
+      const width = Array.from(text).reduce((n, ch) => n + charWidth(ch), 0);
+      return { text, kind: seg.kind, width: seg.kind === 'code' ? width * 0.86 + 0.9 : width };
+    });
+  });
+}
 
 /**
- * セグメント配列を 20〜25文字程度で自動改行した行配列に分割する
+ * 字幕を行に分ける。1行に収まらなければ、句読点の後ろや真ん中に近い単語の切れ目で折り返す
  */
-function wrapSubtitleSegments(
-  segments: SubtitleSegment[],
-  maxChars = MAX_CHARS_PER_LINE,
-): SubtitleSegment[][] {
-  const lines: SubtitleSegment[][] = [[]];
-  let currentLineLen = 0;
+function wrapSubtitleSegments(segments: SubtitleSegment[]): SubtitleSegment[][] {
+  const tokens = toTokens(segments);
+  const total = tokens.reduce((n, t) => n + t.width, 0);
+  if (total <= MAX_LINE_WIDTH) return [segments];
 
-  for (const seg of segments) {
-    let remaining = seg.text;
-    while (remaining.length > 0) {
-      const spaceLeft = maxChars - currentLineLen;
-      if (remaining.length <= spaceLeft) {
-        lines[lines.length - 1].push({ text: remaining, kind: seg.kind });
-        currentLineLen += remaining.length;
-        remaining = '';
-      } else {
-        // 句読点やスペースが近ければそこで折り返す
-        let splitAt = spaceLeft;
-        if (splitAt <= 0) {
-          lines.push([]);
-          currentLineLen = 0;
-          continue;
-        }
-        const slice = remaining.slice(0, splitAt);
-        const punctIdx = Math.max(
-          slice.lastIndexOf('、'),
-          slice.lastIndexOf('。'),
-          slice.lastIndexOf('！'),
-          slice.lastIndexOf('？'),
-          slice.lastIndexOf(' '),
-        );
-        if (punctIdx >= Math.floor(maxChars * 0.45)) {
-          splitAt = punctIdx + 1;
-        }
-        const head = remaining.slice(0, splitAt);
-        if (head.length > 0) {
-          lines[lines.length - 1].push({ text: head, kind: seg.kind });
-        }
-        remaining = remaining.slice(splitAt);
-        if (remaining.length > 0) {
-          lines.push([]);
-          currentLineLen = 0;
-        }
+  const lineCount = Math.ceil(total / MAX_LINE_WIDTH);
+  const lines: SubtitleSegment[][] = [];
+  let rest = tokens;
+  for (let left = lineCount; left > 1; left--) {
+    const restWidth = rest.reduce((n, t) => n + t.width, 0);
+    let width = 0;
+    let best = 1;
+    let bestScore = Infinity;
+    for (let i = 1; i < rest.length; i++) {
+      width += rest[i - 1].width;
+      if (width > MAX_LINE_WIDTH) break;
+      let score = Math.abs(width - restWidth / left);
+      if (/[、。！？]$/.test(rest[i - 1].text)) score -= 7;
+      // 句読点・閉じかっこ・助詞・「目」などを行の先頭に置かない
+      const afterBreak = /[、。！？」）]$/.test(rest[i - 1].text);
+      if (/^[、。！？」）]$/.test(rest[i].text)) score += 20;
+      else if (!afterBreak && /^([ぁ-ん]{1,3}|[行目つ個回番]+)$/.test(rest[i].text)) score += 9;
+      if (/[「（]$/.test(rest[i - 1].text)) score += 9;
+      if (restWidth - width > MAX_LINE_WIDTH * (left - 1)) score += 50;
+      if (score < bestScore) {
+        bestScore = score;
+        best = i;
       }
     }
+    lines.push(rest.slice(0, best));
+    rest = rest.slice(best);
   }
-
-  return lines.filter((l) => l.length > 0);
+  lines.push(rest);
+  return lines;
 }
 
 export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({

@@ -4,6 +4,7 @@ import React from 'react';
 import { interpolate, spring, useVideoConfig } from 'remotion';
 import type { HighlightedLine, ParsedScene } from '../lib/types';
 import { CodeBlockView } from './CodeBlockView';
+import { fitConsole } from './fitText';
 
 interface SceneViewProps {
   scene: ParsedScene;
@@ -121,7 +122,7 @@ export const SceneView: React.FC<SceneViewProps> = ({
           flex: 1,
           display: 'flex',
           gap: 36,
-          padding: '24px 64px 205px',
+          padding: '24px 64px 240px',
           alignItems: 'stretch',
         }}
       >
@@ -132,6 +133,7 @@ export const SceneView: React.FC<SceneViewProps> = ({
               codeBlock={scene.codeBlock}
               highlightedLines={highlightedLines}
               localFrame={localFrame}
+              width={860}
             />
           )}
         </div>
@@ -196,14 +198,16 @@ export const SceneView: React.FC<SceneViewProps> = ({
                 flex: 1,
                 padding: '32px 28px',
                 fontFamily: FONT_MONO,
-                fontSize: 38,
+                fontSize: fitConsole(consoleText, 700, scene.point ? 395 : 505),
+                tabSize: 4,
+                overflowWrap: 'anywhere',
                 lineHeight: 1.6,
                 color: '#ecfdf5',
                 whiteSpace: 'pre-wrap',
               }}
             >
               <div style={{ color: '#64748b', fontSize: 24, marginBottom: 18 }}>
-                $ python main.py
+                {scene.consoleTitle ?? '$ python main.py'}
               </div>
               <div style={{ color: '#34d399', fontWeight: 700 }}>
                 {consoleText.slice(0, revealChars)}
@@ -241,7 +245,7 @@ export const SceneView: React.FC<SceneViewProps> = ({
         flex: 1,
         display: 'flex',
         gap: 36,
-        padding: '24px 64px 205px',
+        padding: '24px 64px 240px',
         alignItems: 'stretch',
       }}
     >

@@ -274,6 +274,7 @@ export function parseCodemoMarkdown(
     let chapterHeading: string | undefined;
     let codeBlock: CodeBlockData | undefined;
     let consoleOutput: string | undefined;
+    let consoleTitle: string | undefined;
     let point: string | undefined;
     let currentSpeaker = config.default_speaker;
     let pendingSe: string | undefined;
@@ -307,14 +308,17 @@ export function parseCodemoMarkdown(
         const infoMatch = fenceInfo.match(/^([a-zA-Z0-9_+-]+)?(?:\s+(\{[^}]+\}))?/);
         const lang = (infoMatch?.[1] || 'text').toLowerCase();
         const highlightSpec = infoMatch?.[2];
+        const title = fenceInfo.match(/\btitle="([^"]*)"/)?.[1];
 
         if (lang === 'console' || lang === 'output' || lang === 'terminal') {
           consoleOutput = codeText;
+          consoleTitle = title;
         } else {
           codeBlock = {
             lang,
             code: codeText,
             highlightLines: parseHighlightLines(highlightSpec),
+            title,
           };
         }
         continue;
@@ -469,6 +473,7 @@ export function parseCodemoMarkdown(
       activeChapter: currentChapter,
       codeBlock,
       consoleOutput,
+      consoleTitle,
       point,
       items,
       extraPaddingSec,

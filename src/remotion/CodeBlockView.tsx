@@ -3,12 +3,15 @@
 import React from 'react';
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import type { CodeBlockData, HighlightedLine } from '../lib/types';
+import { fitCode } from './fitText';
 
 interface CodeBlockViewProps {
   codeBlock: CodeBlockData;
   highlightedLines?: HighlightedLine[];
   /** シーン内のローカルフレーム（0始まり） */
   localFrame: number;
+  /** コードを表示できる幅（px） */
+  width?: number;
 }
 
 const FONT_MONO =
@@ -18,6 +21,7 @@ export const CodeBlockView: React.FC<CodeBlockViewProps> = ({
   codeBlock,
   highlightedLines,
   localFrame,
+  width = 960,
 }) => {
   const { fps } = useVideoConfig();
   const enter = spring({
@@ -43,9 +47,8 @@ export const CodeBlockView: React.FC<CodeBlockViewProps> = ({
     extrapolateRight: 'clamp',
   });
 
-  // 行数に応じてフォントサイズを自動調整
-  const lineCount = lines.length;
-  const fontSize = lineCount <= 6 ? 38 : lineCount <= 10 ? 31 : lineCount <= 15 ? 25 : 21;
+  // 行数と行の長さに応じて、字幕に重ならない大きさにする
+  const { fontSize, lineHeight, rowPadding } = fitCode(codeBlock.code.split('\n'), width, 595);
 
   return (
     <div
@@ -111,7 +114,7 @@ export const CodeBlockView: React.FC<CodeBlockViewProps> = ({
               letterSpacing: '0.02em',
             }}
           >
-            main.{codeBlock.lang === 'python' ? 'py' : codeBlock.lang}
+            {codeBlock.title ?? `main.${codeBlock.lang === 'python' ? 'py' : codeBlock.lang}`}
           </span>
         </div>
 
@@ -157,7 +160,7 @@ export const CodeBlockView: React.FC<CodeBlockViewProps> = ({
           justifyContent: 'center',
           fontFamily: FONT_MONO,
           fontSize,
-          lineHeight: 1.65,
+          lineHeight,
         }}
       >
         {lines.map((line) => {
@@ -171,7 +174,7 @@ export const CodeBlockView: React.FC<CodeBlockViewProps> = ({
               style={{
                 display: 'flex',
                 alignItems: 'baseline',
-                padding: '6px 28px 6px 20px',
+                padding: `${rowPadding}px 28px ${rowPadding}px 20px`,
                 opacity: lineOpacity,
                 backgroundColor: showHighlightBg
                   ? 'rgba(56, 189, 248, 0.13)'

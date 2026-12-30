@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
@@ -24,6 +25,30 @@ export interface VoicevoxSpeakerOption {
   styleName: string;
   /** UI表示・Markdown指定用の分かりやすいラベル（例: "No.7(アナウンス)"） */
   label: string;
+}
+
+/**
+ * 読み方の辞書（環境変数 CODEMO_READINGS に置いた JSON。{ "表記": "読み" }）。
+ * 字幕はそのままで、読み上げる文だけを置き換える。英数字の表記は、単語の一部には当てない。
+ */
+const readings: Record<string, string> = process.env.CODEMO_READINGS
+  ? JSON.parse(readFileSync(process.env.CODEMO_READINGS, 'utf8'))
+  : {};
+const readingPattern = Object.keys(readings).length
+  ? new RegExp(
+      Object.keys(readings)
+        .sort((a, b) => b.length - a.length)
+        .map((word) => {
+          const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          return `${/^[A-Za-z0-9]/.test(word) ? '(?<![A-Za-z0-9])' : ''}${escaped}${/[A-Za-z0-9]$/.test(word) ? '(?![A-Za-z0-9])' : ''}`;
+        })
+        .join('|'),
+      'g',
+    )
+  : undefined;
+
+export function toSpokenText(text: string): string {
+  return readingPattern ? text.replace(readingPattern, (word) => readings[word] ?? word) : text;
 }
 
 /**
@@ -211,7 +236,8 @@ export async function synthesizeWithCache(params: {
   } = params;
 
   const effectiveSpeed = Math.max(0.5, Math.min(2.0, speed || 1.0));
-  const audioHash = computeAudioHash(plainText, speakerId, effectiveSpeed);
+  const spokenText = toSpokenText(plainText);
+  const audioHash = computeAudioHash(spokenText, speakerId, effectiveSpeed);
 
   await fs.mkdir(AUDIO_CACHE_DIR, { recursive: true });
   const wavPath = path.join(AUDIO_CACHE_DIR, `${audioHash}.wav`);
@@ -236,7 +262,7 @@ export async function synthesizeWithCache(params: {
 
   // 1. audio_query
   const queryUrl = new URL(`${normalizedUrl}/audio_query`);
-  queryUrl.searchParams.set('text', plainText);
+  queryUrl.searchParams.set('text', spokenText);
   queryUrl.searchParams.set('speaker', String(speakerId));
 
   const queryRes = await fetch(queryUrl.toString(), {
