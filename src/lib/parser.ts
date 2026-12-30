@@ -11,6 +11,7 @@ import {
   type SyncedAudioEntry,
   type TimelineItem,
 } from './types.ts';
+import { applyStyleKey, DEFAULT_STYLE } from './style.ts';
 
 const DEFAULT_CONFIG: ProjectConfig = {
   title: '無題の動画',
@@ -19,6 +20,7 @@ const DEFAULT_CONFIG: ProjectConfig = {
   bgm: undefined,
   bgm_volume: 0.15,
   show_ending_credit: true,
+  style: DEFAULT_STYLE,
 };
 
 const ENDING_CREDIT_SEC = 3.0;
@@ -27,21 +29,29 @@ const MIN_EMPTY_SCENE_SEC = 2.0;
 /**
  * 先頭の YAML フロントマター（--- ... ---）を切り出してパースする
  */
-function parseFrontmatter(markdown: string): {
+function parseFrontmatter(
+  markdown: string,
+  defaults: string,
+  warnings: string[],
+): {
   config: ProjectConfig;
   body: string;
 } {
+  const config: ProjectConfig = { ...DEFAULT_CONFIG, style: { ...DEFAULT_STYLE } };
+  applySettings(config, defaults.replace(/\r\n/g, '\n'), warnings);
   const normalized = markdown.replace(/\r\n/g, '\n');
   const match = normalized.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
   if (!match) {
-    return { config: { ...DEFAULT_CONFIG }, body: normalized };
+    return { config, body: normalized };
   }
 
-  const yamlBlock = match[1];
-  const body = match[2];
-  const config: ProjectConfig = { ...DEFAULT_CONFIG };
+  applySettings(config, match[1], warnings);
+  return { config, body: match[2] };
+}
 
-  for (const rawLine of yamlBlock.split('\n')) {
+/** `key: value` の行を順に読み、設定に反映する */
+function applySettings(config: ProjectConfig, yaml: string, warnings: string[]): void {
+  for (const rawLine of yaml.split('\n')) {
     const line = rawLine.trim();
     if (!line || line.startsWith('#')) continue;
     const colonIdx = line.indexOf(':');
@@ -81,10 +91,10 @@ function parseFrontmatter(markdown: string): {
       case 'show_ending_credit':
         config.show_ending_credit = value.toLowerCase() === 'true';
         break;
+      default:
+        applyStyleKey(config.style, key, value, warnings);
     }
   }
-
-  return { config, body };
 }
 
 /**
@@ -247,13 +257,16 @@ export interface ParseOptions {
   sceneOverrides?: Record<string, SceneTimingOverride>;
   /** ステップ3連携用：dialogueKeyごとの同期済み音声データ */
   syncedAudioMap?: Record<string, SyncedAudioEntry>;
+  /** フロントマターより先に適用する、共通の設定（`key: value` の行） */
+  defaults?: string;
 }
 
 export function parseCodemoMarkdown(
   markdown: string,
   options: ParseOptions = {},
 ): ParsedProject {
-  const { config, body } = parseFrontmatter(markdown);
+  const warnings: string[] = [];
+  const { config, body } = parseFrontmatter(markdown, options.defaults ?? '', warnings);
   const rawScenes = splitIntoRawScenes(body);
   const { sceneOverrides = {}, syncedAudioMap = {} } = options;
 
@@ -275,6 +288,7 @@ export function parseCodemoMarkdown(
     let codeBlock: CodeBlockData | undefined;
     let consoleOutput: string | undefined;
     let consoleTitle: string | undefined;
+    let consoleHighlightLines: number[] | undefined;
     let point: string | undefined;
     let currentSpeaker = config.default_speaker;
     let pendingSe: string | undefined;
@@ -313,6 +327,7 @@ export function parseCodemoMarkdown(
         if (lang === 'console' || lang === 'output' || lang === 'terminal') {
           consoleOutput = codeText;
           consoleTitle = title;
+          consoleHighlightLines = parseHighlightLines(highlightSpec);
         } else {
           codeBlock = {
             lang,
@@ -474,6 +489,7 @@ export function parseCodemoMarkdown(
       codeBlock,
       consoleOutput,
       consoleTitle,
+      consoleHighlightLines,
       point,
       items,
       extraPaddingSec,
@@ -527,5 +543,6 @@ export function parseCodemoMarkdown(
     totalFrames,
     totalSec,
     youtubeDescription: descriptionLines.join('\n').trim(),
+    warnings,
   };
 }

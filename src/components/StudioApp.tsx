@@ -19,6 +19,7 @@ import {
 import { DEFAULT_MARKDOWN } from '../lib/defaultMarkdown';
 import { formatTimestamp, parseCodemoMarkdown } from '../lib/parser';
 import { highlightProjectScenes } from '../lib/shiki';
+import { resolveTheme } from '../lib/style';
 import {
   VIDEO_FPS,
   VIDEO_HEIGHT,
@@ -220,9 +221,10 @@ export function StudioApp() {
   }, [renderJob, toast]);
 
   // Shiki でコードブロックを非同期ハイライト（キャッシュ付き）
+  const { codeTheme } = resolveTheme(project.config.style);
   useEffect(() => {
     let cancelled = false;
-    highlightProjectScenes(project.scenes).then((map) => {
+    highlightProjectScenes(project.scenes, codeTheme).then((map) => {
       if (!cancelled) {
         setHighlightedCode(map);
       }
@@ -230,7 +232,7 @@ export function StudioApp() {
     return () => {
       cancelled = true;
     };
-  }, [project.scenes]);
+  }, [project.scenes, codeTheme]);
 
   // Player の再生フレームを購読してタイムラインUIと同期
   useEffect(() => {

@@ -9,6 +9,7 @@ import { parseArgs } from 'node:util';
 import { parseCodemoMarkdown } from '../lib/parser.ts';
 import { listBgmFiles } from '../lib/seSynth.ts';
 import { highlightProjectScenes } from '../lib/shiki.ts';
+import { resolveTheme } from '../lib/style.ts';
 import type { SyncedAudioEntry } from '../lib/types.ts';
 import {
   DEFAULT_VOICEVOX_URL,
@@ -46,6 +47,8 @@ Output:
 Audio & Rendering:
       --voicevox-url <url>    VOICEVOX / Nemo URL (default: VOICEVOX_URL or http://localhost:50121)
       --skip-voice            Skip VOICEVOX synthesis and use estimated text durations
+      --style <path>          Shared settings file ("key: value" lines, same keys as frontmatter;
+                              frontmatter takes precedence)
       --bgm <filename>        Override frontmatter bgm file (resolved from public/assets/bgm/)
       --dry-run               Parse, validate, and optionally sync voice without rendering MP4
 
@@ -225,6 +228,7 @@ async function main(): Promise<void> {
     'voicevox-url'?: string;
     'skip-voice'?: boolean;
     bgm?: string;
+    style?: string;
     'dry-run'?: boolean;
     help?: boolean;
   };
@@ -243,6 +247,7 @@ async function main(): Promise<void> {
         'voicevox-url': { type: 'string' },
         'skip-voice': { type: 'boolean', default: false },
         bgm: { type: 'string' },
+        style: { type: 'string' },
         'dry-run': { type: 'boolean', default: false },
         help: { type: 'boolean', short: 'h', default: false },
       },
@@ -273,7 +278,9 @@ async function main(): Promise<void> {
 
   // 1. Load Markdown source
   let markdown: string;
+  let defaults = '';
   try {
+    if (values.style) defaults = await fs.readFile(values.style, 'utf8');
     markdown = await loadMarkdownSource({
       input: values.input,
       url: values.url,
@@ -290,7 +297,8 @@ async function main(): Promise<void> {
   }
 
   // 2. Initial parse
-  let project = parseCodemoMarkdown(markdown);
+  let project = parseCodemoMarkdown(markdown, { defaults });
+  for (const warning of project.warnings) console.error(`[style] ${warning}`);
   if (project.scenes.length === 0) {
     const message = 'No scenes found in the provided Markdown.';
     if (jsonMode) {
@@ -341,7 +349,7 @@ async function main(): Promise<void> {
         }
 
         // Re-parse with exact WAV durations
-        project = parseCodemoMarkdown(markdown, { syncedAudioMap });
+        project = parseCodemoMarkdown(markdown, { syncedAudioMap, defaults });
         log(
           `[voice] Synced: generated=${generatedCount}, cached=${cacheHits}, totalSec=${project.totalSec.toFixed(2)}s`,
         );
@@ -370,7 +378,10 @@ async function main(): Promise<void> {
   }
 
   // 4. Shiki syntax highlighting & BGM resolution
-  const highlightedCode = await highlightProjectScenes(project.scenes);
+  const highlightedCode = await highlightProjectScenes(
+    project.scenes,
+    resolveTheme(project.config.style).codeTheme,
+  );
   const bgmFiles = await listBgmFiles();
   const bgmName = (values.bgm ?? project.config.bgm)?.trim();
   const bgmUrl =

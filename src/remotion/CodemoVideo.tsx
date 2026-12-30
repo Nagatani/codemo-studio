@@ -8,6 +8,7 @@ import {
   interpolate,
   useCurrentFrame,
 } from 'remotion';
+import { alpha, resolveTheme } from '../lib/style';
 import type { HighlightedCodeMap, ParsedProject } from '../lib/types';
 import { SceneView } from './SceneView';
 import { SubtitleOverlay } from './SubtitleOverlay';
@@ -32,6 +33,9 @@ export const CodemoVideo: React.FC<CodemoVideoProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const progress = Math.min(1, Math.max(0, frame / Math.max(1, project.totalFrames - 1)));
+
+  const { style } = project.config;
+  const theme = resolveTheme(style);
 
   const resolveUrl = (url: string) =>
     url.startsWith('http://') || url.startsWith('https://')
@@ -99,11 +103,17 @@ export const CodemoVideo: React.FC<CodemoVideoProps> = ({
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: '#0f172a',
-        backgroundImage:
-          'radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.14), transparent 42%), radial-gradient(circle at 85% 85%, rgba(99, 102, 241, 0.14), transparent 45%)',
+        backgroundColor: theme.background[0],
+        backgroundImage: [
+          ...(style.background_glow
+            ? [`radial-gradient(circle at 15% 8%, ${alpha(theme.accent, 0.1)}, transparent 45%)`]
+            : []),
+          ...(theme.background.length > 1
+            ? [`linear-gradient(135deg, ${theme.background.join(', ')})`]
+            : []),
+        ].join(', ') || undefined,
         fontFamily: FONT_SANS,
-        color: '#f8fafc',
+        color: theme.onBackground,
         display: 'flex',
         flexDirection: 'column',
       }}
@@ -141,118 +151,58 @@ export const CodemoVideo: React.FC<CodemoVideoProps> = ({
           <Audio src={resolveUrl(item.audioUrl!)} />
         </Sequence>
       ))}
-      {/* 画面最上部の常時進捗バー */}
+      {/* 進捗バー。区切りはチャプターの始まり */}
       <div
         style={{
           position: 'relative',
           width: '100%',
           height: 10,
-          backgroundColor: 'rgba(148, 163, 184, 0.18)',
           flexShrink: 0,
+          backgroundColor: style.show_progress ? alpha(theme.accent, 0.2) : 'transparent',
         }}
       >
-        <div
-          style={{
-            width: `${progress * 100}%`,
-            height: '100%',
-            background: 'linear-gradient(90deg, #38bdf8, #818cf8)',
-          }}
-        />
-        {/* チャプター境界マーカー */}
-        {project.chapters.map((ch) => {
-          const leftPct = (ch.startSec / Math.max(1, project.totalSec)) * 100;
-          return (
-            <div
-              key={`${ch.sceneIndex}-${ch.title}`}
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: `${leftPct}%`,
-                width: 3,
-                height: '100%',
-                backgroundColor: 'rgba(15, 23, 42, 0.85)',
-              }}
-            />
-          );
-        })}
+        {style.show_progress && (
+          <>
+            <div style={{ width: `${progress * 100}%`, height: '100%', backgroundColor: theme.accent }} />
+            {project.chapters
+              .filter((ch) => ch.startSec > 0)
+              .map((ch) => (
+                <div
+                  key={`${ch.sceneIndex}-${ch.title}`}
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    left: `${(ch.startSec / Math.max(1, project.totalSec)) * 100}%`,
+                    width: 5,
+                    height: '100%',
+                    backgroundColor: theme.background[0],
+                  }}
+                />
+              ))}
+          </>
+        )}
       </div>
 
-      {/* 常時表示ヘッダー（現在チャプター & シーン番号） */}
+      {/* いま何の話をしているか。見出しの場面では、本文と重なるので出さない */}
       <div
         style={{
+          height: 74,
+          flexShrink: 0,
+          boxSizing: 'border-box',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: '22px 64px 12px',
-          flexShrink: 0,
+          gap: 32,
+          padding: '12px 64px 0',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 10,
-              padding: '8px 22px',
-              borderRadius: 999,
-              backgroundColor: 'rgba(30, 41, 59, 0.85)',
-              border: '1px solid rgba(56, 189, 248, 0.35)',
-              fontSize: 24,
-              fontWeight: 700,
-              color: '#e0f2fe',
-            }}
-          >
-            <span
-              style={{
-                width: 10,
-                height: 10,
-                borderRadius: '50%',
-                backgroundColor: '#38bdf8',
-              }}
-            />
-            {isEndingCredit
-              ? 'エンディング'
-              : (activeScene?.activeChapter ?? project.config.title)}
-          </div>
-
-          {activeItem?.se && (
-            <span
-              style={{
-                padding: '6px 14px',
-                borderRadius: 999,
-                backgroundColor: 'rgba(167, 139, 250, 0.18)',
-                border: '1px solid rgba(167, 139, 250, 0.4)',
-                color: '#ddd6fe',
-                fontSize: 18,
-                fontWeight: 700,
-              }}
-            >
-              🔊 SE: {activeItem.se}
-            </span>
-          )}
+        <div style={{ fontSize: 34, fontWeight: 800, color: theme.onBackground }}>
+          {style.show_chapter && !isEndingCredit && activeScene?.layout !== 'title' && activeScene?.activeChapter}
         </div>
-
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 18,
-            fontSize: 22,
-            color: '#94a3b8',
-            fontWeight: 600,
-          }}
-        >
-          <span>{project.config.title}</span>
-          {!isEndingCredit && activeScene && (
-            <span
-              style={{
-                padding: '4px 14px',
-                borderRadius: 8,
-                backgroundColor: 'rgba(148, 163, 184, 0.14)',
-                color: '#cbd5e1',
-                fontVariantNumeric: 'tabular-nums',
-              }}
-            >
+        <div style={{ display: 'flex', gap: 24, fontSize: 24, fontWeight: 600, opacity: 0.75 }}>
+          {style.show_video_title && <span>{project.config.title}</span>}
+          {style.show_scene_number && !isEndingCredit && activeScene && (
+            <span style={{ fontVariantNumeric: 'tabular-nums' }}>
               {activeScene.index + 1} / {project.scenes.length}
             </span>
           )}
@@ -276,60 +226,17 @@ export const CodemoVideo: React.FC<CodemoVideoProps> = ({
             }),
           }}
         >
-          <div
-            style={{
-              fontSize: 64,
-              fontWeight: 800,
-              color: '#f8fafc',
-            }}
-          >
-            ご視聴ありがとうございました！
-          </div>
-          <div
-            style={{
-              fontSize: 32,
-              color: '#94a3b8',
-            }}
-          >
-            {project.config.title}
-          </div>
-          <div
-            style={{
-              marginTop: 24,
-              padding: '24px 48px',
-              borderRadius: 20,
-              backgroundColor: 'rgba(30, 41, 59, 0.85)',
-              border: '1px solid rgba(148, 163, 184, 0.28)',
-              textAlign: 'center',
-            }}
-          >
-            <div
-              style={{
-                fontSize: 20,
-                color: '#38bdf8',
-                fontWeight: 700,
-                letterSpacing: '0.08em',
-                marginBottom: 12,
-              }}
-            >
-              VOICE CREDITS
-            </div>
-            <div
-              style={{
-                fontSize: 32,
-                fontWeight: 700,
-                color: '#f1f5f9',
-              }}
-            >
-              {project.credits.join(' / ')}
-            </div>
-          </div>
+          <div style={{ fontSize: 60, fontWeight: 800 }}>{style.ending_message}</div>
+          <div style={{ fontSize: 26, opacity: 0.75 }}>音声: {project.credits.join(' / ')}</div>
         </div>
       ) : (
         activeScene && (
           <>
             <SceneView
               scene={activeScene}
+              previousScene={project.scenes[activeScene.index - 1]}
+              theme={theme}
+              style={style}
               projectTitle={project.config.title}
               highlightedLines={highlightedCode[activeScene.id]}
               localFrame={Math.max(0, frame - activeScene.startFrame)}
@@ -337,6 +244,8 @@ export const CodemoVideo: React.FC<CodemoVideoProps> = ({
             <SubtitleOverlay
               activeItem={activeItem}
               defaultSpeaker={project.config.default_speaker}
+              showSpeaker={style.show_speaker}
+              theme={theme}
             />
           </>
         )

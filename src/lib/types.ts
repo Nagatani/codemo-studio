@@ -1,3 +1,5 @@
+import type { StyleConfig } from './style.ts';
+
 export const VIDEO_FPS = 30;
 export const VIDEO_WIDTH = 1920;
 export const VIDEO_HEIGHT = 1080;
@@ -11,6 +13,7 @@ export interface ProjectConfig {
   bgm?: string;
   bgm_volume: number;
   show_ending_credit: boolean;
+  style: StyleConfig;
 }
 
 export interface SubtitleSegment {
@@ -56,7 +59,7 @@ export interface CodeBlockData {
   code: string;
   /** 1-indexed の強調表示対象行番号。空配列なら全行を通常表示 */
   highlightLines: number[];
-  /** ウィンドウの見出し（例: HelloWorld.java）。省略時は main.<拡張子> */
+  /** ウィンドウの見出し（例: HelloWorld.java）。省略時は出さない */
   title?: string;
 }
 
@@ -72,6 +75,8 @@ export interface ParsedScene {
   consoleOutput?: string;
   /** 実行結果の上に出すコマンド（例: $ java HelloWorld） */
   consoleTitle?: string;
+  /** 実行結果のうち注目させる行（1始まり、コマンドの行は数えない） */
+  consoleHighlightLines?: number[];
   point?: string;
   items: TimelineItem[];
   /** シーン末尾の追加余白秒数（UI微調整用） */
@@ -103,6 +108,8 @@ export interface ParsedProject {
   totalFrames: number;
   totalSec: number;
   youtubeDescription: string;
+  /** 設定の書き間違いなど、作成者に知らせること */
+  warnings: string[];
 }
 
 export interface HighlightedToken {

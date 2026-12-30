@@ -1,4 +1,4 @@
-import { codeToTokens, type BundledLanguage } from 'shiki';
+import { codeToTokens, type BundledLanguage, type BundledTheme } from 'shiki';
 import type { HighlightedCodeMap, HighlightedLine, ParsedScene } from './types.ts';
 
 const SUPPORTED_LANGS = new Set<string>([
@@ -41,7 +41,7 @@ function normalizeLang(lang: string): BundledLanguage | 'text' {
 function fallbackLines(code: string): HighlightedLine[] {
   return code.split('\n').map((line, idx) => ({
     lineNumber: idx + 1,
-    tokens: [{ content: line, color: '#e2e8f0' }],
+    tokens: [{ content: line }],
   }));
 }
 
@@ -51,9 +51,10 @@ function fallbackLines(code: string): HighlightedLine[] {
 export async function highlightCodeBlock(
   code: string,
   lang: string,
+  theme = 'github-dark-default',
 ): Promise<HighlightedLine[]> {
   const normalizedLang = normalizeLang(lang);
-  const cacheKey = `${normalizedLang}::${code}`;
+  const cacheKey = `${theme}::${normalizedLang}::${code}`;
   const cached = tokenCache.get(cacheKey);
   if (cached) return cached;
 
@@ -66,7 +67,7 @@ export async function highlightCodeBlock(
   try {
     const { tokens } = await codeToTokens(code, {
       lang: normalizedLang,
-      theme: 'github-dark-default',
+      theme: theme as BundledTheme,
     });
 
     const lines: HighlightedLine[] = tokens.map((lineTokens, idx) => ({
@@ -90,6 +91,7 @@ export async function highlightCodeBlock(
  */
 export async function highlightProjectScenes(
   scenes: ParsedScene[],
+  theme?: string,
 ): Promise<HighlightedCodeMap> {
   const entries = await Promise.all(
     scenes.map(async (scene): Promise<[string, HighlightedLine[]] | null> => {
@@ -97,6 +99,7 @@ export async function highlightProjectScenes(
       const lines = await highlightCodeBlock(
         scene.codeBlock.code,
         scene.codeBlock.lang,
+        theme,
       );
       return [scene.id, lines];
     }),

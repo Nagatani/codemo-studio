@@ -52,6 +52,7 @@ node src/cli/generate.ts [options]
 |---|---|---|---|
 | — | `--voicevox-url <url>` | `process.env.VOICEVOX_URL` または `http://localhost:50121` | 接続する VOICEVOX / VOICEVOX Nemo Engine のベース URL |
 | — | `--skip-voice` | `false` | VOICEVOX への接続をスキップし、文字数ベースの推定尺（無音＋SE/BGM）で処理する |
+| — | `--style <path>` | なし | 共通の設定ファイル。フロントマターと同じ `key: value` の行を書く。同じキーはフロントマターが優先（[見た目の設定](MARKDOWN_SPEC.md#21-見た目の設定)） |
 | — | `--bgm <filename>` | フロントマターの `bgm` | フロントマターの `bgm` 設定を上書きする（`public/assets/bgm/<filename>` を参照） |
 | — | `--dry-run` | `false` | MP4 レンダリングを実行せず、Markdown パース・チャプター/クレジット集計・（`--skip-voice` なしなら）VOICEVOX 合成＆キャッシュ確認のみを行う |
 | `-h` | `--help` | `false` | ヘルプを表示して終了コード `0` で終了 |

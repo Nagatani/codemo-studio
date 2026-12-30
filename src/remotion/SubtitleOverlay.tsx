@@ -2,11 +2,14 @@
 
 import React from 'react';
 import { interpolate, useCurrentFrame } from 'remotion';
+import { alpha, type VideoTheme } from '../lib/style';
 import type { SubtitleSegment, TimelineItem } from '../lib/types';
 
 interface SubtitleOverlayProps {
   activeItem?: TimelineItem;
   defaultSpeaker: string;
+  showSpeaker: boolean;
+  theme: VideoTheme;
 }
 
 /** 1行の最大幅（全角の文字数） */
@@ -70,6 +73,8 @@ function wrapSubtitleSegments(segments: SubtitleSegment[]): SubtitleSegment[][] 
 export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({
   activeItem,
   defaultSpeaker,
+  showSpeaker,
+  theme,
 }) => {
   const frame = useCurrentFrame();
 
@@ -88,7 +93,8 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({
   });
 
   const wrappedLines = wrapSubtitleSegments(activeItem.segments);
-  const showSpeakerBadge = activeItem.speaker !== defaultSpeaker;
+  // 声が替わったことは、枠の色だけで示す
+  const otherSpeaker = activeItem.speaker !== defaultSpeaker;
 
   return (
     <div
@@ -110,27 +116,27 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({
           position: 'relative',
           maxWidth: 1520,
           minWidth: 720,
-          backgroundColor: 'rgba(15, 23, 42, 0.9)',
-          border: '2px solid rgba(148, 163, 184, 0.3)',
+          backgroundColor: theme.subtitle,
+          border: `3px solid ${otherSpeaker ? theme.accent : theme.border}`,
           borderRadius: 20,
           padding: '22px 44px',
-          boxShadow: '0 16px 40px rgba(0, 0, 0, 0.5)',
+          boxShadow: `0 10px 28px ${theme.shadow}`,
           textAlign: 'center',
         }}
       >
-        {showSpeakerBadge && (
+        {showSpeaker && otherSpeaker && (
           <div
             style={{
               position: 'absolute',
               top: -22,
               left: 28,
-              backgroundColor: '#0284c7',
-              color: '#f8fafc',
+              backgroundColor: theme.panel,
+              border: `2px solid ${theme.accent}`,
+              color: theme.accent,
               fontSize: 20,
               fontWeight: 700,
               padding: '4px 18px',
               borderRadius: 999,
-              boxShadow: '0 6px 16px rgba(2, 132, 199, 0.45)',
             }}
           >
             {activeItem.speaker}
@@ -145,7 +151,7 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({
             fontSize: 42,
             lineHeight: 1.42,
             fontWeight: 700,
-            color: '#f8fafc',
+            color: theme.text,
             letterSpacing: '0.02em',
           }}
         >
@@ -157,8 +163,7 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({
                     <span
                       key={segIdx}
                       style={{
-                        color: '#fde047',
-                        textShadow: '0 2px 12px rgba(253, 224, 71, 0.35)',
+                        color: theme.highlight,
                       }}
                     >
                       {seg.text}
@@ -173,9 +178,9 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({
                         fontFamily:
                           '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
                         fontSize: 36,
-                        color: '#7dd3fc',
-                        backgroundColor: 'rgba(56, 189, 248, 0.16)',
-                        border: '1px solid rgba(56, 189, 248, 0.32)',
+                        color: theme.accent,
+                        backgroundColor: alpha(theme.accent, 0.14),
+                        border: `1px solid ${alpha(theme.accent, 0.35)}`,
                         padding: '2px 12px',
                         borderRadius: 10,
                         margin: '0 4px',

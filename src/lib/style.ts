@@ -1,0 +1,190 @@
+/** 動画の見た目（配色と、画面に出す情報）の設定 */
+
+export interface VideoTheme {
+  /** 背景。2色以上なら左上から右下へのグラデーション */
+  background: string[];
+  /** 背景の上に直接置く文字 */
+  onBackground: string;
+  /** ウィンドウ・字幕の中の文字 */
+  text: string;
+  muted: string;
+  panel: string;
+  panelHeader: string;
+  border: string;
+  subtitle: string;
+  /** 注目行・見出し・進捗バー */
+  accent: string;
+  /** 字幕の太字とポイント */
+  highlight: string;
+  error: string;
+  shadow: string;
+  /** Shiki のテーマ名 */
+  codeTheme: string;
+}
+
+export type ThemeName = 'dark' | 'light' | 'chalkboard' | 'contrast';
+
+export const THEMES: Record<ThemeName, VideoTheme> = {
+  dark: {
+    background: ['#0f172a'],
+    onBackground: '#f8fafc',
+    text: '#f1f5f9',
+    muted: '#a3b1c6',
+    panel: '#0d1117',
+    panelHeader: '#1a2130',
+    border: 'rgba(148, 163, 184, 0.28)',
+    subtitle: '#1e293b',
+    accent: '#38bdf8',
+    highlight: '#fde047',
+    error: '#fda4af',
+    shadow: 'rgba(0, 0, 0, 0.4)',
+    codeTheme: 'github-dark-default',
+  },
+  light: {
+    background: ['#e8eef5'],
+    onBackground: '#0f172a',
+    text: '#0f172a',
+    muted: '#475569',
+    panel: '#ffffff',
+    panelHeader: '#dbe4ee',
+    border: 'rgba(71, 85, 105, 0.35)',
+    subtitle: '#ffffff',
+    accent: '#0369a1',
+    highlight: '#b45309',
+    error: '#be123c',
+    shadow: 'rgba(15, 23, 42, 0.14)',
+    codeTheme: 'github-light-default',
+  },
+  chalkboard: {
+    background: ['#24483b'],
+    onBackground: '#f7faf5',
+    text: '#f7faf5',
+    muted: '#b9cfc3',
+    panel: '#142b23',
+    panelHeader: '#1c3a2f',
+    border: 'rgba(214, 232, 220, 0.3)',
+    subtitle: '#142b23',
+    accent: '#86efac',
+    highlight: '#fde68a',
+    error: '#fecaca',
+    shadow: 'rgba(0, 0, 0, 0.3)',
+    codeTheme: 'github-dark-default',
+  },
+  contrast: {
+    background: ['#000000'],
+    onBackground: '#ffffff',
+    text: '#ffffff',
+    muted: '#d4d4d4',
+    panel: '#0a0c10',
+    panelHeader: '#262626',
+    border: '#8a8a8a',
+    subtitle: '#000000',
+    accent: '#22d3ee',
+    highlight: '#ffeb3b',
+    error: '#ffb4b4',
+    shadow: 'transparent',
+    codeTheme: 'github-dark-high-contrast',
+  },
+};
+
+export interface StyleConfig {
+  theme?: ThemeName;
+  background_color?: string[];
+  accent_color?: string;
+  highlight_color?: string;
+  background_glow: boolean;
+  show_progress: boolean;
+  show_chapter: boolean;
+  show_line_numbers: boolean;
+  show_video_title: boolean;
+  show_scene_number: boolean;
+  show_speaker: boolean;
+  ending_message: string;
+}
+
+/** 視聴者の理解に関わる情報だけを、はじめから表示する */
+export const DEFAULT_STYLE: StyleConfig = {
+  background_glow: true,
+  show_progress: true,
+  show_chapter: true,
+  show_line_numbers: true,
+  show_video_title: false,
+  show_scene_number: false,
+  show_speaker: false,
+  ending_message: 'ご視聴ありがとうございました',
+};
+
+const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
+
+function toRgb(hex: string): [number, number, number] {
+  const h = hex.length === 4 ? hex.slice(1).replace(/./g, '$&$&') : hex.slice(1);
+  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)) as [number, number, number];
+}
+
+/** #rrggbb に透明度を付ける */
+export function alpha(hex: string, opacity: number): string {
+  return `rgba(${toRgb(hex).join(', ')}, ${opacity})`;
+}
+
+function isLight(colors: string[]): boolean {
+  const luminance = (hex: string) => {
+    const [r, g, b] = toRgb(hex).map((v) => {
+      const c = v / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  return colors.reduce((n, c) => n + luminance(c), 0) / colors.length > 0.18;
+}
+
+/** 見た目のキーなら設定して true を返す。値が正しくなければ warnings に書き、元の値を保つ */
+export function applyStyleKey(
+  style: StyleConfig,
+  key: string,
+  value: string,
+  warnings: string[],
+): boolean {
+  const colors = value.split(',').map((c) => c.trim());
+  switch (key) {
+    case 'theme':
+      if (Object.hasOwn(THEMES, value)) style.theme = value as ThemeName;
+      else warnings.push(`theme: "${value}" is unknown (use ${Object.keys(THEMES).join(', ')})`);
+      return true;
+    case 'background_color':
+      if (colors.every((c) => HEX.test(c))) style.background_color = colors;
+      else warnings.push(`background_color: "${value}" must be "#rrggbb" or "#rrggbb, #rrggbb"`);
+      return true;
+    case 'accent_color':
+    case 'highlight_color':
+      if (HEX.test(value)) style[key] = value;
+      else warnings.push(`${key}: "${value}" must be "#rrggbb"`);
+      return true;
+    case 'ending_message':
+      style.ending_message = value;
+      return true;
+    case 'background_glow':
+    case 'show_progress':
+    case 'show_chapter':
+    case 'show_line_numbers':
+    case 'show_video_title':
+    case 'show_scene_number':
+    case 'show_speaker':
+      if (/^(true|false)$/i.test(value)) style[key] = value.toLowerCase() === 'true';
+      else warnings.push(`${key}: "${value}" must be true or false`);
+      return true;
+  }
+  return false;
+}
+
+/** 設定から実際の配色を決める。背景色だけを指定したときは、明るさに合うテーマを土台にする */
+export function resolveTheme(style: StyleConfig): VideoTheme {
+  const bg = style.background_color;
+  const base = THEMES[style.theme ?? (bg && isLight(bg) ? 'light' : 'dark')];
+  return {
+    ...base,
+    background: bg ?? base.background,
+    onBackground: bg ? (isLight(bg) ? '#0f172a' : '#f8fafc') : base.onBackground,
+    accent: style.accent_color ?? base.accent,
+    highlight: style.highlight_color ?? base.highlight,
+  };
+}

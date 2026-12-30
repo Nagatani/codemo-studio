@@ -20,7 +20,7 @@ show_ending_credit: true
 [LAYOUT: code-split]
 # 2. 変数の書き方
 
-\`\`\`python {1}
+\`\`\`python {1} title="main.py"
 name = "太郎"
 age = 20
 print(name)
@@ -35,7 +35,7 @@ Pythonで変数を作るのはとても簡単です。
 
 [LAYOUT: code-split]
 
-\`\`\`python {1-2}
+\`\`\`python {1-2} title="main.py"
 name = "太郎"
 age = 20
 print(name)
@@ -50,13 +50,13 @@ print(name)
 [LAYOUT: code-console]
 # 3. 実行してみよう
 
-\`\`\`python {3}
+\`\`\`python {3} title="main.py"
 name = "太郎"
 age = 20
 print(name)
 \`\`\`
 
-\`\`\`console
+\`\`\`console title="$ python main.py"
 太郎
 \`\`\`
 
