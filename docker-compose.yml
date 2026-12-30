@@ -6,7 +6,12 @@ services:
       - "127.0.0.1:50121:50121"
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "curl -sf http://localhost:50121/version || exit 1"]
+      # The engine image has neither curl nor wget, so use bash's /dev/tcp.
+      test:
+        - CMD
+        - bash
+        - -c
+        - 'exec 3<>/dev/tcp/127.0.0.1/50121 && printf "GET /version HTTP/1.0\r\n\r\n" >&3 && head -n 1 <&3 | grep -q " 200 "'
       interval: 10s
       timeout: 5s
       retries: 10
