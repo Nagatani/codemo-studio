@@ -59,9 +59,9 @@ show_ending_credit: true
 
 | キー | デフォルト値 | 説明 |
 |---|---|---|
-| `theme` | `dark` | 配色。`dark`（紺）、`light`（明るい）、`chalkboard`（黒板）、`contrast`（高コントラスト） |
-| `background_color` | テーマの色 | 背景色。`"#0f172a"`、または `"#0f172a, #1e1b4b"`（グラデーション）。`theme` を省略すると、明るさに合わせて `dark` か `light` を選びます |
-| `accent_color` | テーマの色 | 注目行・進捗バー・字幕内のコードの色（`"#rrggbb"`） |
+| `theme` | `light` | 配色。`light`（明るい背景に暗いコードの枠）、`white`（コードの枠も明るい）、`dark`（紺）、`chalkboard`（黒板）、`contrast`（高コントラスト） |
+| `background_color` | テーマの色 | 背景色。`"#0f172a"`、または `"#0f172a, #1e1b4b"`（グラデーション）。`theme` を省略すると、明るさに合わせて `light` か `dark` を選びます |
+| `accent_color` | テーマの色 | 注目行・進捗バー・字幕内のコードの色（`"#rrggbb"`）。読みにくい組み合わせになる場所では、自動で濃さを調整します |
 | `highlight_color` | テーマの色 | 字幕の太字と `[POINT]` の色（`"#rrggbb"`） |
 | `background_glow` | `true` | 背景の左上を、アクセント色でほのかに明るくする |
 | `show_progress` | `true` | 上端の進捗バー（区切りはチャプター） |

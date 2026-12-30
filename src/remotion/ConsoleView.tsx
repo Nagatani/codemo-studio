@@ -55,7 +55,7 @@ export const ConsoleView: React.FC<ConsoleViewProps> = ({
           overflowWrap: 'anywhere',
         }}
       >
-        {command && <div style={{ padding: '0 28px 0 26px', color: theme.muted }}>{command}</div>}
+        {command && <div style={{ padding: '0 28px 0 26px', color: theme.panel.muted }}>{command}</div>}
         {output.split('\n').map((line, index) => {
           const shown = line.slice(0, Math.max(0, visible - offset));
           offset += line.length + 1;
@@ -65,9 +65,9 @@ export const ConsoleView: React.FC<ConsoleViewProps> = ({
               key={index}
               style={{
                 padding: '0 28px 0 20px',
-                borderLeft: `6px solid ${marked ? theme.accent : 'transparent'}`,
-                backgroundColor: marked ? alpha(theme.accent, 0.18) : 'transparent',
-                color: ERROR_LINE.test(line) ? theme.error : theme.text,
+                borderLeft: `6px solid ${marked ? theme.panel.accent : 'transparent'}`,
+                backgroundColor: marked ? alpha(theme.panel.accent, 0.18) : 'transparent',
+                color: ERROR_LINE.test(line) ? theme.panel.error : theme.panel.text,
                 fontWeight: 600,
                 opacity: highlightLines.length === 0 || marked ? 1 : 0.55,
               }}

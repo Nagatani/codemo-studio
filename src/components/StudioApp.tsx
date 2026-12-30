@@ -221,7 +221,7 @@ export function StudioApp() {
   }, [renderJob, toast]);
 
   // Shiki でコードブロックを非同期ハイライト（キャッシュ付き）
-  const { codeTheme } = resolveTheme(project.config.style);
+  const { codeTheme } = resolveTheme(project.config.style).panel;
   useEffect(() => {
     let cancelled = false;
     highlightProjectScenes(project.scenes, codeTheme).then((map) => {

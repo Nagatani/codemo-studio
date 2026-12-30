@@ -380,7 +380,7 @@ async function main(): Promise<void> {
   // 4. Shiki syntax highlighting & BGM resolution
   const highlightedCode = await highlightProjectScenes(
     project.scenes,
-    resolveTheme(project.config.style).codeTheme,
+    resolveTheme(project.config.style).panel.codeTheme,
   );
   const bgmFiles = await listBgmFiles();
   const bgmName = (values.bgm ?? project.config.bgm)?.trim();

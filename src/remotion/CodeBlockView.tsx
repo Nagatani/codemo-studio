@@ -83,8 +83,8 @@ export const CodeBlockView: React.FC<CodeBlockViewProps> = ({
                 display: 'flex',
                 alignItems: 'baseline',
                 padding: `${rowPadding}px 28px ${rowPadding}px 22px`,
-                backgroundColor: alpha(theme.accent, 0.18 * marked),
-                borderLeft: `6px solid ${alpha(theme.accent, marked)}`,
+                backgroundColor: alpha(theme.panel.accent, 0.18 * marked),
+                borderLeft: `6px solid ${alpha(theme.panel.accent, marked)}`,
               }}
             >
               {showLineNumbers && (
@@ -94,7 +94,7 @@ export const CodeBlockView: React.FC<CodeBlockViewProps> = ({
                     flexShrink: 0,
                     textAlign: 'right',
                     marginRight: 24,
-                    color: marked > 0.5 ? theme.accent : theme.muted,
+                    color: marked > 0.5 ? theme.panel.accent : theme.panel.muted,
                     fontWeight: marked > 0.5 ? 700 : 400,
                     fontSize: fontSize * 0.78,
                   }}
@@ -115,7 +115,7 @@ export const CodeBlockView: React.FC<CodeBlockViewProps> = ({
                       <span
                         key={tIdx}
                         style={{
-                          color: token.color ?? theme.text,
+                          color: token.color ?? theme.panel.text,
                           fontStyle: token.fontStyle === 1 ? 'italic' : 'normal',
                           fontWeight: token.fontStyle === 2 ? 700 : 400,
                         }}
